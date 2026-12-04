@@ -1,10 +1,24 @@
 import math
+import sys
+
+EXIT_WORDS = ("e", "exit")
+
+
+def ask(prompt):
+    try:
+        text = input(prompt).strip()
+    except (EOFError, KeyboardInterrupt):
+        text = "exit"
+    if text.lower() in EXIT_WORDS:
+        print("Goodbye!")
+        sys.exit()
+    return text
 
 
 def read_count():
     while True:
         try:
-            n = int(input("How many data points? "))
+            n = int(ask("How many data points? "))
             if n < 2:
                 print("You need at least 2 points to fit a line. Try again.")
                 continue
@@ -15,7 +29,7 @@ def read_count():
 
 def read_point(i):
     while True:
-        text = input(f"Point {i + 1} (x y): ")
+        text = ask(f"Point {i + 1} (x y): ")
         try:
             x_str, y_str = text.replace(",", " ").split()
             return (float(x_str), float(y_str))
@@ -67,7 +81,7 @@ def format_line(m, b):
     return f"y = {m:.4f}x {sign} {abs(b):.4f}"
 
 
-def main():
+def run_once():
     while True:
         points = read_points()
         try:
@@ -84,6 +98,15 @@ def main():
     else:
         print(f"Correlation coefficient   r   = {r:.4f}")
         print(f"Determination coefficient r^2 = {r2:.4f}")
+
+
+def main():
+    print("Least Squares Regression")
+    print("Type e or exit at any prompt to quit.\n")
+    while True:
+        run_once()
+        ask("\nPress Enter to run another data set (or type e to exit): ")
+        print()
 
 
 if __name__ == "__main__":
